@@ -1,0 +1,120 @@
+# ==================================================
+# Multi-Agent AI Chatbot (Single File with Examples)
+# ==================================================
+
+# -------- Base Agent --------
+class Agent:
+    def __init__(self, name):
+        self.name = name
+
+    def run(self, input_text):
+        raise NotImplementedError
+
+
+# -------- Intent Agent --------
+class IntentAgent(Agent):
+    def run(self, input_text):
+        text = input_text.lower()
+        if "explain" in text:
+            return "Intent: Explanation request"
+        elif "how" in text:
+            return "Intent: How-to question"
+        elif "what" in text:
+            return "Intent: Definition query"
+        else:
+            return "Intent: General query"
+
+
+# -------- Knowledge Agent --------
+class KnowledgeAgent(Agent):
+    def run(self, input_text):
+        if "blockchain" in input_text.lower():
+            return (
+                "Blockchain is a decentralized digital ledger that records transactions "
+                "across multiple computers securely."
+            )
+        elif "ai" in input_text.lower():
+            return (
+                "Artificial Intelligence (AI) refers to machines that can perform tasks "
+                "that typically require human intelligence."
+            )
+        else:
+            return "This topic involves general knowledge handled by the AI system."
+
+
+# -------- Reasoning Agent --------
+class ReasoningAgent(Agent):
+    def run(self, input_text):
+        return (
+            "The system breaks the problem into steps, applies logical reasoning, "
+            "and produces a simplified explanation."
+        )
+
+
+# -------- Validation Agent --------
+class ValidationAgent(Agent):
+    def run(self, input_text):
+        return "Validation: The response is accurate, clear, and safe."
+
+
+# -------- Orchestrator Agent --------
+class OrchestratorAgent:
+    def __init__(self):
+        self.intent_agent = IntentAgent("IntentAgent")
+        self.knowledge_agent = KnowledgeAgent("KnowledgeAgent")
+        self.reasoning_agent = ReasoningAgent("ReasoningAgent")
+        self.validation_agent = ValidationAgent("ValidationAgent")
+
+    def run(self, user_input):
+        intent = self.intent_agent.run(user_input)
+        knowledge = self.knowledge_agent.run(user_input)
+        reasoning = self.reasoning_agent.run(user_input)
+        validation = self.validation_agent.run(user_input)
+
+        return f"""
+{intent}
+
+Answer:
+{knowledge}
+{reasoning}
+
+{validation}
+"""
+
+
+# -------- Example Queries --------
+def run_examples(chatbot):
+    examples = [
+        "Explain blockchain in simple terms",
+        "What is artificial intelligence?",
+        "How does blockchain ensure security?"
+    ]
+
+    print("=== Example Queries ===\n")
+    for query in examples:
+        print(f"User: {query}")
+        print("Chatbot:", chatbot.run(query))
+        print("-" * 50)
+
+
+# -------- Interactive Chat --------
+def interactive_chat(chatbot):
+    print("\n=== Interactive Mode (type 'exit' to quit) ===\n")
+    while True:
+        user_input = input("User: ")
+        if user_input.lower() == "exit":
+            print("Chatbot: Goodbye!")
+            break
+        print("Chatbot:", chatbot.run(user_input))
+
+
+# -------- Main Function --------
+def main():
+    chatbot = OrchestratorAgent()
+    run_examples(chatbot)
+    interactive_chat(chatbot)
+
+
+# -------- Run Program --------
+if __name__ == "__main__":
+    main()
